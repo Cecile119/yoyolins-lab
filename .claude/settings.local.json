@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(python3 -m pip install -r requirements.txt)",
+      "Bash(pip3 install:*)",
+      "WebFetch(domain:docs.siliconflow.cn)",
+      "Bash(python3:*)",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(python:*)",
+      "Bash(curl:*)",
+      "WebFetch(domain:xhslink.com)",
+      "WebFetch(domain:www.xiaohongshu.com)",
+      "Bash(git config:*)",
+      "Bash(gh auth:*)",
+      "Bash(pip show:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(gh api:*)"
+    ]
+  }
+}

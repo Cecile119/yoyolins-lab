@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情图生成器 — YoyoLin's Lab</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="/" class="logo-home">YoyoLin's Lab</a>
+                    <span class="logo-sep">/</span>
+                    <span class="logo-tool" data-i18n="title">商品详情图生成器</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="langToggle" title="切换语言">
+                        <span id="langText">EN</span>
+                    </button>
+                    <button class="btn-icon" id="settingsBtn" title="设置">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧输入区 -->
+            <section class="input-section">
+                <!-- 图片上传区 -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <p data-i18n="uploadHint">拖拽图片到此处或点击上传</p>
+                        <p class="upload-sub" data-i18n="uploadSub">支持 JPG, PNG, WebP 格式</p>
+                    </div>
+                    <img id="previewImage" class="preview-image hidden" alt="Preview">
+                    <button class="btn-clear hidden" id="clearImage" title="清除图片">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                </div>
+
+                <!-- 产品描述 -->
+                <div class="form-group">
+                    <label class="form-label" data-i18n="productDesc">产品描述</label>
+                    <textarea
+                        id="description"
+                        class="form-textarea"
+                        rows="3"
+                        data-i18n-placeholder="productDescPlaceholder"
+                        placeholder="例如：女士夏季连衣裙，V领设计，飘逸感"
+                    ></textarea>
+                </div>
+
+                <!-- 材质 -->
+                <div class="form-group">
+                    <label class="form-label" data-i18n="material">材质</label>
+                    <input
+                        type="text"
+                        id="material"
+                        class="form-input"
+                        data-i18n-placeholder="materialPlaceholder"
+                        placeholder="例如：100%纯棉、真丝、聚酯纤维"
+                    >
+                </div>
+
+                <!-- 风格 -->
+                <div class="form-group">
+                    <label class="form-label" data-i18n="style">风格</label>
+                    <input
+                        type="text"
+                        id="style"
+                        class="form-input"
+                        data-i18n-placeholder="stylePlaceholder"
+                        placeholder="例如：简约现代、复古优雅、运动休闲"
+                    >
+                </div>
+
+                <!-- 生成数量 -->
+                <div class="form-group">
+                    <label class="form-label" data-i18n="imageCount">生成数量</label>
+                    <div class="count-selector">
+                        <button class="count-btn" data-count="3">3</button>
+                        <button class="count-btn active" data-count="4">4</button>
+                        <button class="count-btn" data-count="5">5</button>
+                    </div>
+                </div>
+
+                <!-- 生成按钮 -->
+                <button class="btn-primary btn-generate" id="generateBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    <span data-i18n="generate">生成详情图</span>
+                </button>
+            </section>
+
+            <!-- 右侧结果区 -->
+            <section class="result-section">
+                <div class="result-header">
+                    <h2 data-i18n="generatedImages">生成结果</h2>
+                    <button class="btn-secondary hidden" id="downloadAllBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span data-i18n="downloadAll">全部下载</span>
+                    </button>
+                </div>
+
+                <!-- 结果网格 -->
+                <div class="result-grid" id="resultGrid">
+                    <div class="result-placeholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <p data-i18n="resultPlaceholder">上传图片并填写描述后点击生成</p>
+                    </div>
+                </div>
+
+                <!-- 加载状态 -->
+                <div class="loading-overlay hidden" id="loadingOverlay">
+                    <div class="loading-spinner"></div>
+                    <p data-i18n="generating">正在生成图片...</p>
+                    <p class="loading-tip" data-i18n="generatingTip">这可能需要 30-60 秒</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- 设置弹窗 -->
+        <div class="modal hidden" id="settingsModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 data-i18n="settings">API 设置</h3>
+                    <button class="btn-icon" id="closeSettings">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="apiBaseUrl">API Base URL</label>
+                        <input
+                            type="text"
+                            id="apiBaseUrl"
+                            class="form-input"
+                            placeholder="https://api.openai.com/v1"
+                        >
+                        <p class="form-hint" data-i18n="apiBaseUrlHint">例如：https://api.openai.com/v1 或 https://api.siliconflow.cn/v1</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="apiKey">API Key</label>
+                        <input
+                            type="password"
+                            id="apiKey"
+                            class="form-input"
+                            placeholder="sk-..."
+                        >
+                        <p class="form-hint" data-i18n="apiKeyHint">您的 API 密钥将保存在本地浏览器中</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="visionModel">视觉模型</label>
+                        <input
+                            type="text"
+                            id="visionModelName"
+                            class="form-input"
+                            placeholder="gpt-4o"
+                        >
+                        <p class="form-hint" data-i18n="visionModelHint">用于分析图片并生成 prompt，如：gpt-4o、qwen-vl-plus</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="imageModel">图像生成模型</label>
+                        <input
+                            type="text"
+                            id="imageModelName"
+                            class="form-input"
+                            placeholder="dall-e-3"
+                        >
+                        <p class="form-hint" data-i18n="imageModelHint">用于生成详情图，如：dall-e-3、stable-diffusion-xl</p>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="imageSize">图片尺寸</label>
+                            <select id="imageSize" class="form-select">
+                                <option value="1024x1024">1024 x 1024</option>
+                                <option value="1792x1024">1792 x 1024</option>
+                                <option value="1024x1792">1024 x 1792</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="imageQuality">图片质量</label>
+                            <select id="imageQuality" class="form-select">
+                                <option value="standard" data-i18n="standard">标准</option>
+                                <option value="hd" data-i18n="hd">高清</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="resetSettings" data-i18n="reset">重置</button>
+                    <button class="btn-primary" id="saveSettings" data-i18n="save">保存设置</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片预览弹窗 -->
+        <div class="modal hidden" id="imagePreviewModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3 id="previewTitle">图片预览</h3>
+                    <button class="btn-icon" id="closeImagePreview">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body modal-body-center">
+                    <img id="previewModalImage" src="" alt="Preview">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-primary" id="downloadSingleBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span data-i18n="download">下载图片</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast 提示 -->
+        <div class="toast hidden" id="toast">
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

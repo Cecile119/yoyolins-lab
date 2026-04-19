@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>即梦 Prompt 生成器 — YoyoLin's Lab</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-container">
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <a href="/" class="logo-home">YoyoLin's Lab</a>
+                <span class="logo-sep">/</span>
+                <span class="logo-tool">即梦 Prompt 生成器</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" id="settingsBtn" title="API 设置">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <!-- 左侧输入 -->
+        <section class="input-section">
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-placeholder" id="uploadPlaceholder">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <p>上传产品参考图</p>
+                    <p class="upload-sub">用于对照，不会发送给 AI</p>
+                </div>
+                <img id="previewImage" class="preview-image hidden" alt="Preview">
+                <button class="btn-clear hidden" id="clearImage">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+            </div>
+
+            <div class="form-section-title">产品信息</div>
+
+            <div class="form-group">
+                <label class="form-label">产品名称</label>
+                <input type="text" id="productName" class="form-input" placeholder="例如：运动休闲阔腿裤">
+            </div>
+            <div class="form-group">
+                <label class="form-label">颜色 & 廓形描述</label>
+                <textarea id="description" class="form-textarea" rows="2"
+                    placeholder="例如：燕麦白，高腰宽松版型，裤腿笔直落地，侧边抽绳"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">面料 & 材质</label>
+                <input type="text" id="material" class="form-input" placeholder="例如：双面抓绒、速干弹力针织、重磅棉">
+                <p class="tip">填越具体越好，影响材质 prompt 的精准度</p>
+            </div>
+
+            <div class="form-section-title">视觉风格</div>
+
+            <div class="form-group">
+                <label class="form-label">博主风格参考</label>
+                <div class="chip-group" id="bloggerChips">
+                    <span class="chip" data-key="fitness_life">健身生活系</span>
+                    <span class="chip" data-key="clean_editorial">精致穿搭系</span>
+                    <span class="chip" data-key="outdoor_diary">户外日记系</span>
+                    <span class="chip" data-key="street_snap">街头随拍系</span>
+                    <span class="chip" data-key="minimal_commute">极简通勤系</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">品牌调性参考</label>
+                <div class="chip-group" id="brandChips">
+                    <span class="chip" data-key="premium_sport">极简运动美学</span>
+                    <span class="chip" data-key="street_energy">活力街头感</span>
+                    <span class="chip" data-key="luxe_minimal">高端轻奢</span>
+                    <span class="chip" data-key="organic_natural">自然有机</span>
+                    <span class="chip" data-key="japanese_clean">日系清透</span>
+                </div>
+                <p class="tip">仅用于风格映射，生成的 prompt 不含品牌名</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">补充风格说明</label>
+                <input type="text" id="styleCustom" class="form-input" placeholder="可补充具体场景或特殊要求">
+            </div>
+
+            <div class="form-section-title">发布平台</div>
+
+            <div class="form-group">
+                <div class="platform-selector" id="platformSelector">
+                    <button class="platform-btn active" data-platform="xhs">小红书</button>
+                    <button class="platform-btn" data-platform="tmall">天猫主图</button>
+                    <button class="platform-btn" data-platform="douyin">抖音</button>
+                </div>
+            </div>
+
+            <div class="form-section-title">输出类型</div>
+
+            <div class="form-group">
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="image">图片</button>
+                    <button class="mode-btn" data-mode="video">视频</button>
+                </div>
+            </div>
+
+            <div class="form-group hidden" id="durationGroup">
+                <label class="form-label">视频总时长</label>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <input type="range" id="totalDuration" min="15" max="120" value="60" step="5"
+                        style="flex:1;accent-color:#222;height:4px;">
+                    <span id="totalDurationVal"
+                        style="font-size:20px;font-weight:700;color:#222;min-width:52px;text-align:right;letter-spacing:-0.5px;">60s</span>
+                </div>
+                <p class="tip" style="margin-top:6px;">滑动后下方各场景时长自动分配</p>
+            </div>
+
+            <div class="form-group hidden" id="videoTypeGroup">
+                <label class="form-label">视频内容（可多选）</label>
+                <div class="video-types">
+                    <label class="video-type-item active">
+                        <input type="checkbox" value="material" checked>
+                        <div style="flex:1;">
+                            <div class="video-type-label">材质展示</div>
+                            <div class="video-type-desc">微距特写，面料纹理与质感</div>
+                        </div>
+                        <span class="video-duration-badge" data-type="material">—</span>
+                    </label>
+                    <label class="video-type-item active">
+                        <input type="checkbox" value="design" checked>
+                        <div style="flex:1;">
+                            <div class="video-type-label">设计细节</div>
+                            <div class="video-type-desc">版型结构、工艺细节</div>
+                        </div>
+                        <span class="video-duration-badge" data-type="design">—</span>
+                    </label>
+                    <label class="video-type-item active">
+                        <input type="checkbox" value="scene" checked>
+                        <div style="flex:1;">
+                            <div class="video-type-label">场景应用</div>
+                            <div class="video-type-desc">生活场景，展示穿着状态</div>
+                        </div>
+                        <span class="video-duration-badge" data-type="scene">—</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-primary btn-generate" id="generateBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                生成 Prompt
+            </button>
+        </section>
+
+        <!-- 右侧结果 -->
+        <section class="result-section">
+            <div class="result-header">
+                <h2>生成的 Prompt</h2>
+            </div>
+            <div id="promptList">
+                <div class="result-placeholder">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <polygon points="23 7 16 12 23 17 23 7"/>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                    </svg>
+                    <p>填写产品信息后点击生成</p>
+                </div>
+            </div>
+            <div class="result-footer hidden" id="resultFooter">
+                <button class="btn-secondary" id="copyAllBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    复制全部
+                </button>
+                <button class="btn-primary" id="summaryBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    一键发给即梦
+                </button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- 汇总对话框 -->
+<div class="modal hidden" id="summaryModal">
+    <div class="modal-backdrop" id="summaryBackdrop"></div>
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3>即梦 Prompt 汇总</h3>
+            <button class="btn-icon" id="closeSummary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:12px;color:#86868b;margin-bottom:10px;">每个模块已用分隔线区分，直接复制粘贴到即梦即可</p>
+            <textarea class="summary-textarea" id="summaryText" readonly></textarea>
+        </div>
+        <div class="summary-actions">
+            <button class="btn-secondary" id="closeSummaryBtn">关闭</button>
+            <button class="btn-primary" id="copySummaryBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                全部复制
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 设置弹窗 -->
+<div class="modal hidden" id="settingsModal">
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Prompt 生成器设置</h3>
+            <button class="btn-icon" id="closeSettings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:12px;color:#86868b;margin-bottom:14px;">配置用于 AI 优化 Prompt 的语言模型（与详情图生成器独立）</p>
+            <div class="form-group">
+                <label class="form-label">API Base URL</label>
+                <input type="text" id="s_apiBase" class="form-input" placeholder="https://api.openai.com/v1">
+                <p class="form-hint">支持 OpenAI 及兼容接口</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">API Key</label>
+                <input type="password" id="s_apiKey" class="form-input" placeholder="sk-...">
+                <p class="form-hint">保存在本地浏览器，不上传</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">语言模型</label>
+                <input type="text" id="s_model" class="form-input" placeholder="gpt-4o">
+                <p class="form-hint">用于未来 AI 润色 Prompt，当前版本为模板生成</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" id="resetSettings">重置</button>
+            <button class="btn-primary" id="saveSettings">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast hidden" id="toast"><span id="toastMessage"></span></div>
+
+<script>
+// ---- 图片上传 ----
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const previewImage = document.getElementById('previewImage');
+const clearImageBtn = document.getElementById('clearImage');
+
+uploadArea.addEventListener('click', e => { if (!e.target.closest('#clearImage')) fileInput.click(); });
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault(); uploadArea.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f?.type.startsWith('image/')) loadPreview(f);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) loadPreview(fileInput.files[0]); });
+function loadPreview(file) {
+    const r = new FileReader();
+    r.onload = e => {
+        previewImage.src = e.target.result;
+        previewImage.classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+        clearImageBtn.classList.remove('hidden');
+    };
+    r.readAsDataURL(file);
+}
+clearImageBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    previewImage.src = ''; previewImage.classList.add('hidden');
+    document.getElementById('uploadPlaceholder').classList.remove('hidden');
+    clearImageBtn.classList.add('hidden');
+    fileInput.value = '';
+});
+
+// ---- 设置弹窗（独立 localStorage key）----
+const SETTINGS_KEY = 'promptPageConfig';
+function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; }
+}
+function openSettings() {
+    const cfg = loadSettings();
+    document.getElementById('s_apiBase').value = cfg.apiBase || '';
+    document.getElementById('s_apiKey').value = cfg.apiKey || '';
+    document.getElementById('s_model').value = cfg.model || '';
+    document.getElementById('settingsModal').classList.remove('hidden');
+}
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+document.getElementById('settingsBackdrop').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+document.getElementById('saveSettings').addEventListener('click', () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        apiBase: document.getElementById('s_apiBase').value.trim(),
+        apiKey: document.getElementById('s_apiKey').value.trim(),
+        model: document.getElementById('s_model').value.trim(),
+    }));
+    document.getElementById('settingsModal').classList.add('hidden');
+    showToast('设置已保存', 'success');
+});
+document.getElementById('resetSettings').addEventListener('click', () => {
+    localStorage.removeItem(SETTINGS_KEY);
+    document.getElementById('s_apiBase').value = '';
+    document.getElementById('s_apiKey').value = '';
+    document.getElementById('s_model').value = '';
+    showToast('已重置');
+});
+
+// ---- 风格映射表 ----
+const BLOGGER_MAP = {
+    fitness_life:    { light: '自然光或清晨柔和侧光', model: '亚洲女性模特，运动感体态，动作自然随意', feel: '真实穿搭记录感，有生活质感', scene: '健身房·公园步道·咖啡馆' },
+    clean_editorial: { light: '柔和漫射光，高级感', model: '亚洲模特，干净妆容，姿态考究', feel: '精致穿搭大片质感', scene: '极简白墙·落地窗·干净街道' },
+    outdoor_diary:   { light: '户外自然光，金色时段', model: '亚洲模特，自然无妆感，户外状态', feel: '探索感与随性日记质感', scene: '公园·山野步道·市集' },
+    street_snap:     { light: '城市自然光，有阴影层次', model: '时髦感模特，动态姿势', feel: '街头抓拍，随机不摆拍', scene: '城市街道·涂鸦墙·下沉广场' },
+    minimal_commute: { light: '室内漫射光，均匀无强对比', model: '职场感亚洲模特，气质清爽', feel: '干净简洁，重点在服装轮廓', scene: '白色空间·办公室走廊·书店' },
+};
+const BRAND_MAP = {
+    premium_sport:   { tone: '奶油白·燕麦·暖灰色调，低饱和', texture: '高级哑光质感，精致细腻', lighting: '极简工作室漫反射光或清晨柔光', mood: '精致运动美学，高端但不刻意' },
+    street_energy:   { tone: '对比鲜明，饱和度适中，干净明亮', texture: '活力感面料，有弹性视觉', lighting: '明亮自然光，偶有强对比', mood: '年轻活力，运动街头感' },
+    luxe_minimal:    { tone: '低饱和高级色，米·灰·黑白', texture: '奢感材质，细节精工', lighting: '戏剧性侧光或轮廓光', mood: '高端杂志大片质感，疏离美感' },
+    organic_natural: { tone: '大地色系，自然棕·苔绿·沙色', texture: '自然有机触感，天然材质感', lighting: '温暖户外自然散射光', mood: '有温度，与自然共生的生活美学' },
+    japanese_clean:  { tone: '高调柔白，低对比，清透感', texture: '轻盈通透，简约克制', lighting: '高调漫射光，柔和无阴影', mood: '简而不减，安静日式美感' },
+};
+const PLATFORM_MAP = {
+    xhs:    { ratio: '竖版 3:4 或 9:16', note: '小红书风格，真实生活感，暖色调友好，博主出镜为主' },
+    tmall:  { ratio: '方版 1:1 或横版 3:2', note: '天猫主图，产品清晰优先，白底或简洁背景，商业棚拍质感' },
+    douyin: { ratio: '竖版 9:16', note: '抖音风格，动感强，前3秒视觉冲击' },
+};
+
+// ---- 状态 ----
+let selectedBloggers = [], selectedBrands = [];
+let currentMode = 'image', currentPlatform = 'xhs';
+let lastPrompts = [];
+
+function setupChips(containerId, arr) {
+    document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
+        chip.addEventListener('click', () => {
+            const key = chip.dataset.key;
+            chip.classList.toggle('active');
+            if (chip.classList.contains('active')) arr.push(key);
+            else { const i = arr.indexOf(key); if (i > -1) arr.splice(i, 1); }
+        });
+    });
+}
+setupChips('bloggerChips', selectedBloggers);
+setupChips('brandChips', selectedBrands);
+
+document.querySelectorAll('.platform-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPlatform = btn.dataset.platform;
+    });
+});
+document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        document.getElementById('durationGroup').classList.toggle('hidden', currentMode !== 'video');
+        document.getElementById('videoTypeGroup').classList.toggle('hidden', currentMode !== 'video');
+    });
+});
+// 各场景时长比例：材质 20% / 设计 25% / 场景 55%
+const DURATION_RATIO = { material: 0.20, design: 0.25, scene: 0.55 };
+
+function updateDurationBadges() {
+    const total = parseInt(document.getElementById('totalDuration').value);
+    const checked = new Set(
+        [...document.querySelectorAll('.video-type-item input:checked')].map(cb => cb.value)
+    );
+    // 只在选中的类型里分配，比例归一化
+    const activeRatios = Object.fromEntries(
+        Object.entries(DURATION_RATIO).filter(([k]) => checked.has(k))
+    );
+    const sum = Object.values(activeRatios).reduce((a, b) => a + b, 0);
+
+    document.querySelectorAll('.video-duration-badge').forEach(badge => {
+        const type = badge.dataset.type;
+        if (!checked.has(type)) {
+            badge.textContent = '—';
+        } else {
+            const secs = Math.round(total * (DURATION_RATIO[type] / sum));
+            badge.textContent = secs + 's';
+        }
+    });
+}
+
+const durationSlider = document.getElementById('totalDuration');
+durationSlider.addEventListener('input', () => {
+    document.getElementById('totalDurationVal').textContent = durationSlider.value + 's';
+    updateDurationBadges();
+});
+
+document.querySelectorAll('.video-type-item input').forEach(cb => {
+    cb.addEventListener('change', () => {
+        cb.closest('.video-type-item').classList.toggle('active', cb.checked);
+        updateDurationBadges();
+    });
+});
+
+// 切到视频模式时初始化
+document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (btn.dataset.mode === 'video') setTimeout(updateDurationBadges, 0);
+    });
+});
+
+// ---- 合并风格 ----
+function mergeStyle() {
+    const bloggers = selectedBloggers.map(k => BLOGGER_MAP[k]).filter(Boolean);
+    const brands = selectedBrands.map(k => BRAND_MAP[k]).filter(Boolean);
+    const custom = document.getElementById('styleCustom').value.trim();
+    const platform = PLATFORM_MAP[currentPlatform];
+
+    return {
+        light:    bloggers.map(b => b.light).join('、') || '自然柔和光线',
+        model:    bloggers.map(b => b.model).filter(Boolean)[0] || '亚洲女性模特',
+        feel:     bloggers.map(b => b.feel).join('，') || '',
+        scenes:   bloggers.map(b => b.scene).join('·') || '生活场景',
+        tone:     brands.map(b => b.tone).join('，') || '低饱和自然色调',
+        texture:  brands.map(b => b.texture).join('，') || '精致质感',
+        mood:     brands.map(b => b.mood).join('，') || '商业摄影质感',
+        custom, platform,
+    };
+}
+
+// ---- Prompt 构建 ----
+function buildImagePrompts(name, desc, material, s) {
+    const subject = [name, desc].filter(Boolean).join('，');
+    const matStr = material ? `，${material}面料` : '';
+    return [
+        { title: '产品主图', badge: '图片',
+          text: `${subject}${matStr}，纯白或浅${s.tone.split('·')[0]}背景，整体正面平铺或无头模特，柔和均匀打光，真实色彩还原，${s.texture}清晰可见，商业棚拍级别，${s.platform.ratio}` },
+        { title: '场景穿搭图', badge: '图片',
+          text: `${s.model}，身穿${subject}${matStr}，场景：${s.scenes.split('·')[0]}，光线：${s.light}，色调：${s.tone}，${s.feel}，${s.mood}，全身 3/4 视角，${s.platform.ratio}${s.custom ? '，' + s.custom : ''}` },
+        { title: '面料细节图', badge: '图片',
+          text: `${subject}${matStr}面料微距特写，填满画面的织物纹理，${s.texture}，浅景深背景虚化，${s.light}打亮表面，色调${s.tone}，无人物无文字，商业摄影精度` },
+    ];
+}
+
+function buildVideoPrompts(name, desc, material, s, types, durations = {}) {
+    const subject = [name, desc].filter(Boolean).join('，');
+    const matStr = material || '面料';
+    const prompts = [];
+    if (types.includes('material')) {
+        const sec = durations.material || 8;
+        prompts.push({
+            title: '材质展示视频', badge: '视频',
+            text: `${subject} ${matStr}微距特写，镜头水平极慢平移扫过织物表面，${matStr}纹理与${s.texture}在光线下逐渐清晰，轻微拉伸展示弹性与回弹，光线：${s.light}，色调：${s.tone}，背景柔化虚焦，无人物无文字，${sec}秒，${s.platform.ratio}`
+        });
+    }
+    if (types.includes('design')) {
+        const sec = durations.design || 12;
+        prompts.push({
+            title: '设计细节视频', badge: '视频',
+            text: `${subject}设计细节展示，镜头从整体缓慢推向局部，依次呈现腰部版型·裤腿弧度·接缝工艺·细节收口，无头模特或平铺展示，背景干净浅${s.tone.split('·')[0]}，光线：${s.light}，镜头运动：缓推+俯拍切换，${s.mood}，${sec}秒，${s.platform.ratio}`
+        });
+    }
+    if (types.includes('scene')) {
+        const sec = durations.scene || 30;
+        prompts.push({
+            title: '场景应用视频', badge: '视频',
+            text: `${s.model}穿着${subject}，场景：${s.scenes}，${s.feel}，光线：${s.light}，色调：${s.tone}，镜头：全身跟拍+裤腿摆动慢动作特写穿插，${s.mood}，${s.platform.note}，${sec}秒，${s.platform.ratio}${s.custom ? '，' + s.custom : ''}`
+        });
+    }
+    return prompts;
+}
+
+// ---- 渲染 ----
+function renderPrompts(prompts) {
+    lastPrompts = prompts;
+    const container = document.getElementById('promptList');
+    const footer = document.getElementById('resultFooter');
+
+    if (!prompts.length) {
+        container.innerHTML = `<div class="result-placeholder">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg><p>请至少选择一种视频类型</p></div>`;
+        footer.classList.add('hidden');
+        return;
+    }
+
+    container.innerHTML = prompts.map((p, i) => `
+        <div class="prompt-card">
+            <div class="prompt-card-header">
+                <div class="prompt-card-title">
+                    ${p.title}
+                    <span class="badge ${p.badge === '视频' ? 'video' : ''}">${p.badge}</span>
+                </div>
+            </div>
+            <div class="prompt-card-body">
+                <div class="prompt-text" id="pt-${i}">${p.text}</div>
+                <div class="prompt-card-actions">
+                    <button class="copy-btn" onclick="copyPrompt(${i}, this)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>复制
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    footer.classList.remove('hidden');
+}
+
+function copyPrompt(idx, btn) {
+    copyText(document.getElementById(`pt-${idx}`).textContent, () => {
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> 已复制`;
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制`;
+        }, 2000);
+    });
+}
+
+document.getElementById('copyAllBtn').addEventListener('click', () => {
+    const texts = [...document.querySelectorAll('.prompt-text')].map(el => el.textContent);
+    copyText(texts.join('\n\n'), () => showToast('已复制全部', 'success'));
+});
+
+// ---- 汇总对话框 ----
+function buildSummaryText(prompts) {
+    const isVideo = prompts.some(p => p.badge === '视频');
+
+    let header = '';
+    if (isVideo) {
+        const total = parseInt(document.getElementById('totalDuration').value);
+        const count = prompts.length;
+        const names = prompts.map(p => p.title).join('、');
+        header = `【整体说明】\n请生成一个 ${total} 秒的产品视频，由以下 ${count} 个分镜头片段流畅拼接而成：${names}。各片段节奏衔接自然，整体风格保持统一。\n\n${'─'.repeat(40)}\n\n`;
+    }
+
+    const body = prompts.map(p =>
+        `【${p.title}】\n${p.text}`
+    ).join('\n\n' + '─'.repeat(40) + '\n\n');
+
+    return header + body;
+}
+
+document.getElementById('summaryBtn').addEventListener('click', () => {
+    if (!lastPrompts.length) return;
+    document.getElementById('summaryText').value = buildSummaryText(lastPrompts);
+    document.getElementById('summaryModal').classList.remove('hidden');
+});
+
+document.getElementById('closeSummary').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+document.getElementById('closeSummaryBtn').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+document.getElementById('summaryBackdrop').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+
+document.getElementById('copySummaryBtn').addEventListener('click', () => {
+    const btn = document.getElementById('copySummaryBtn');
+    const orig = btn.innerHTML;
+    copyText(document.getElementById('summaryText').value, () => {
+        btn.classList.add('copied');
+        btn.textContent = '已复制！';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+    });
+});
+
+// ---- 生成 ----
+document.getElementById('generateBtn').addEventListener('click', () => {
+    const name = document.getElementById('productName').value.trim();
+    const desc = document.getElementById('description').value.trim();
+    const material = document.getElementById('material').value.trim();
+
+    if (!name && !desc) { showToast('请填写产品名称或描述', 'error'); return; }
+
+    const s = mergeStyle();
+    let prompts;
+    if (currentMode === 'image') {
+        prompts = buildImagePrompts(name, desc, material, s);
+    } else {
+        const types = [...document.querySelectorAll('.video-type-item input:checked')].map(cb => cb.value);
+        const total = parseInt(document.getElementById('totalDuration').value);
+        const activeSum = types.reduce((a, k) => a + DURATION_RATIO[k], 0);
+        const durations = Object.fromEntries(
+            types.map(k => [k, Math.round(total * DURATION_RATIO[k] / activeSum)])
+        );
+        prompts = buildVideoPrompts(name, desc, material, s, types, durations);
+    }
+    renderPrompts(prompts);
+});
+
+// ---- 兼容 HTTP 的复制函数 ----
+function copyText(text, onSuccess) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+    } else {
+        fallbackCopy(text, onSuccess);
+    }
+}
+function fallbackCopy(text, onSuccess) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); onSuccess && onSuccess(); }
+    catch (e) { showToast('复制失败，请手动选择文本', 'error'); }
+    document.body.removeChild(ta);
+}
+
+// ---- Toast ----
+function showToast(msg, type = '') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMessage').textContent = msg;
+    toast.className = `toast ${type}`;
+    setTimeout(() => toast.classList.add('hidden'), 2200);
+}
+</script>
+</body>
+</html>

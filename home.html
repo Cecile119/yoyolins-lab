@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YoyoLin's Lab</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Comet cursor canvas */
+        #cometCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="home-body">
+<canvas id="cometCanvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="lab-nav">
+        <div class="lab-nav-inner">
+            <span class="lab-nav-brand">YoyoLin's Lab</span>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="lab-hero">
+        <p class="lab-hero-eyebrow">Content Creator Tools</p>
+        <h1 class="lab-hero-title">YoyoLin's Lab</h1>
+        <p class="lab-hero-sub">为内容创作者设计的智能工具集<br>从商品图到创意 Prompt，一站生成</p>
+    </section>
+
+    <!-- 工具卡片 -->
+    <section class="lab-tools-section">
+        <p class="lab-section-label">工具集</p>
+        <div class="lab-tools-grid">
+
+            <!-- 工具一：商品详情图生成器 -->
+            <a href="/image-gen" class="lab-tool-card">
+                <div class="lab-tool-icon lab-tool-icon-image">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </div>
+                <p class="lab-tool-tag">AI Image Generator</p>
+                <h2 class="lab-tool-name">商品详情图<br>生成器</h2>
+                <p class="lab-tool-desc">上传商品主图，AI 自动分析产品外观，生成面料细节、场景穿搭、设计展示等多维度电商详情图。</p>
+                <span class="lab-tool-cta">
+                    进入工具
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- 工具二：即梦 Prompt 生成器 -->
+            <a href="/prompt" class="lab-tool-card">
+                <div class="lab-tool-icon lab-tool-icon-prompt">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                </div>
+                <p class="lab-tool-tag">Prompt Generator</p>
+                <h2 class="lab-tool-name">即梦 Prompt<br>生成器</h2>
+                <p class="lab-tool-desc">输入产品名称、风格偏好与发布平台，智能生成适配小红书、天猫、抖音的图片与视频创作 Prompt。</p>
+                <span class="lab-tool-cta">
+                    进入工具
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </span>
+            </a>
+
+            <!-- 工具三：简历生成器 -->
+            <a href="/resume" class="lab-tool-card">
+                <div class="lab-tool-icon lab-tool-icon-resume">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <p class="lab-tool-tag">Resume Parser</p>
+                <h2 class="lab-tool-name">简历生成器</h2>
+                <p class="lab-tool-desc">上传 PDF 简历，AI 解析职业轨迹，生成可视化时间线网页——展示工作经历、关键里程碑与核心能力标签。</p>
+                <span class="lab-tool-cta">
+                    进入工具
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="lab-footer">
+        <p>Made with care &nbsp;·&nbsp; YoyoLin's Lab &nbsp;·&nbsp; 2025</p>
+    </footer>
+
+<script>
+// ── Comet Cursor Effect ──
+const canvas = document.getElementById('cometCanvas');
+const ctx = canvas.getContext('2d');
+
+let W = canvas.width  = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+});
+
+const TRAIL_LENGTH = 28;
+const trail = [];
+let mouse = { x: -200, y: -200 };
+
+window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+let head = { x: -200, y: -200 };
+
+function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Smoothly follow mouse
+    head.x = lerp(head.x, mouse.x, 0.18);
+    head.y = lerp(head.y, mouse.y, 0.18);
+
+    // Push to trail
+    trail.push({ x: head.x, y: head.y });
+    if (trail.length > TRAIL_LENGTH) trail.shift();
+
+    if (trail.length < 2) { requestAnimationFrame(draw); return; }
+
+    // Draw glowing comet tail
+    for (let i = 1; i < trail.length; i++) {
+        const t = i / trail.length;          // 0 = tail end, 1 = head
+        const alpha = t * t * 0.85;
+        const radius = t * 3.5;
+        const hue = 220 + (1 - t) * 60;     // blue → purple tail
+
+        ctx.beginPath();
+        ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+        ctx.lineTo(trail[i].x, trail[i].y);
+        ctx.strokeStyle = `hsla(${hue}, 80%, 70%, ${alpha})`;
+        ctx.lineWidth   = radius;
+        ctx.lineCap     = 'round';
+        ctx.stroke();
+    }
+
+    // Glowing head dot
+    const gx = trail[trail.length - 1].x;
+    const gy = trail[trail.length - 1].y;
+
+    const grd = ctx.createRadialGradient(gx, gy, 0, gx, gy, 10);
+    grd.addColorStop(0,   'rgba(180, 200, 255, 0.9)');
+    grd.addColorStop(0.4, 'rgba(120, 160, 255, 0.5)');
+    grd.addColorStop(1,   'rgba(100, 140, 255, 0)');
+
+    ctx.beginPath();
+    ctx.arc(gx, gy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = grd;
+    ctx.fill();
+
+    // Bright core
+    ctx.beginPath();
+    ctx.arc(gx, gy, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(220, 235, 255, 0.95)';
+    ctx.fill();
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>

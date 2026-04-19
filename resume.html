@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历生成器 — YoyoLin's Lab</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ── Upload State ── */
+        .resume-upload-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 52px);
+            padding: 40px 24px;
+        }
+
+        .resume-upload-card {
+            background: #fff;
+            border-radius: 22px;
+            padding: 56px 52px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .upload-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #30d158 0%, #34c759 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+        }
+
+        .resume-upload-card h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+        }
+
+        .resume-upload-card .subtitle {
+            font-size: 15px;
+            color: #6e6e73;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+
+        .pdf-drop-zone {
+            border: 1.5px dashed #d2d2d7;
+            border-radius: 12px;
+            padding: 36px 24px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .pdf-drop-zone:hover,
+        .pdf-drop-zone.dragover {
+            border-color: #1d1d1f;
+            background: #f5f5f7;
+        }
+
+        .pdf-drop-zone.has-file {
+            border-color: #30d158;
+            background: #f0fdf4;
+        }
+
+        .pdf-drop-zone p {
+            font-size: 14px;
+            color: #6e6e73;
+            margin-top: 10px;
+        }
+
+        .pdf-drop-zone .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d1d1f;
+            margin-top: 8px;
+        }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .settings-row .form-group { margin-bottom: 0; }
+
+        .settings-full {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        /* ── Loading State ── */
+        .resume-loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 52px);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .resume-loading.active { display: flex; }
+
+        .big-spinner {
+            width: 52px;
+            height: 52px;
+            border: 3px solid #e0e0e4;
+            border-top-color: #1d1d1f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 24px;
+        }
+
+        .resume-loading h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .resume-loading p {
+            font-size: 14px;
+            color: #6e6e73;
+        }
+
+        /* ── Result State ── */
+        .resume-result {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .resume-result.active { display: block; }
+
+        /* Profile header */
+        .resume-profile {
+            text-align: center;
+            margin-bottom: 52px;
+        }
+
+        .resume-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1d1d1f 0%, #3a3a3c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -1px;
+        }
+
+        .resume-name {
+            font-size: 38px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -1.5px;
+            margin-bottom: 8px;
+        }
+
+        .resume-title-tag {
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6e6e73;
+            background: #f5f5f7;
+            padding: 5px 14px;
+            border-radius: 980px;
+            margin-bottom: 18px;
+        }
+
+        .resume-summary {
+            font-size: 16px;
+            color: #3a3a3c;
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Core skills */
+        .section-heading {
+            font-size: 11px;
+            font-weight: 700;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 16px;
+        }
+
+        .core-skills-section {
+            margin-bottom: 52px;
+            text-align: center;
+        }
+
+        .skill-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .skill-tag {
+            padding: 6px 14px;
+            border-radius: 980px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid rgba(0,0,0,0.09);
+            background: #fff;
+            color: #1d1d1f;
+        }
+
+        .skill-tag.tier-1 {
+            background: #1d1d1f;
+            color: #fff;
+            border-color: #1d1d1f;
+            font-size: 14px;
+            padding: 7px 18px;
+        }
+
+        .skill-tag.tier-2 {
+            background: #f5f5f7;
+            border-color: rgba(0,0,0,0.1);
+        }
+
+        /* Timeline */
+        .timeline-section { margin-bottom: 52px; }
+
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 8px;
+            width: 1.5px;
+            background: linear-gradient(to bottom, #d2d2d7 0%, #d2d2d7 90%, transparent 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 36px;
+        }
+
+        .timeline-item:last-child { margin-bottom: 0; }
+
+        .timeline-dot {
+            position: absolute;
+            left: -29px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #d2d2d7;
+            z-index: 1;
+        }
+
+        .timeline-item.milestone .timeline-dot {
+            background: #1d1d1f;
+            border-color: #1d1d1f;
+            width: 16px;
+            height: 16px;
+            left: -30px;
+            top: 5px;
+        }
+
+        .timeline-card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.07);
+            border-radius: 14px;
+            padding: 22px 24px;
+            transition: box-shadow 0.2s;
+        }
+
+        .timeline-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        }
+
+        .timeline-item.milestone .timeline-card {
+            border-color: rgba(0,0,0,0.1);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+
+        .milestone-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1d1d1f;
+            background: #f5f5f7;
+            padding: 3px 10px;
+            border-radius: 980px;
+            margin-bottom: 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .milestone-badge svg {
+            opacity: 0.7;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .card-role {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1d1d1f;
+            letter-spacing: -0.3px;
+        }
+
+        .card-company {
+            font-size: 14px;
+            color: #6e6e73;
+            margin-top: 2px;
+        }
+
+        .card-period {
+            font-size: 12px;
+            color: #86868b;
+            white-space: nowrap;
+            background: #f5f5f7;
+            padding: 3px 10px;
+            border-radius: 980px;
+            flex-shrink: 0;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #3a3a3c;
+            line-height: 1.65;
+            margin-bottom: 12px;
+        }
+
+        .card-achievements {
+            list-style: none;
+            margin-bottom: 14px;
+        }
+
+        .card-achievements li {
+            font-size: 13px;
+            color: #3a3a3c;
+            padding: 3px 0 3px 16px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .card-achievements li::before {
+            content: '·';
+            position: absolute;
+            left: 4px;
+            color: #86868b;
+            font-size: 16px;
+            line-height: 1;
+            top: 4px;
+        }
+
+        .card-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .card-skill-tag {
+            font-size: 11px;
+            font-weight: 500;
+            color: #6e6e73;
+            background: #f5f5f7;
+            padding: 3px 10px;
+            border-radius: 980px;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        /* Education */
+        .edu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .edu-card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.07);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .edu-degree {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 4px;
+        }
+
+        .edu-school {
+            font-size: 13px;
+            color: #6e6e73;
+            margin-bottom: 2px;
+        }
+
+        .edu-year {
+            font-size: 12px;
+            color: #86868b;
+        }
+
+        /* Misc */
+        .result-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(0,0,0,0.06);
+            margin: 40px 0;
+        }
+
+        @media (max-width: 600px) {
+            .resume-upload-card { padding: 36px 24px; }
+            .resume-name { font-size: 28px; }
+            .settings-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<header class="header">
+    <div class="header-content">
+        <div class="logo">
+            <a href="/" class="logo-home">YoyoLin's Lab</a>
+            <span class="logo-sep">/</span>
+            <span class="logo-tool">简历生成器</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn-icon" id="settingsToggle" title="API 设置">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- ── Upload State ── -->
+<div id="uploadState">
+    <div class="resume-upload-wrap">
+        <div class="resume-upload-card">
+            <div class="upload-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+            </div>
+            <h1>简历生成器</h1>
+            <p class="subtitle">上传 PDF 简历，AI 解析后生成精美的职业时间线<br>展示工作经历、里程碑与核心能力标签</p>
+
+            <!-- PDF Drop Zone -->
+            <div class="pdf-drop-zone" id="dropZone">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p id="dropLabel">拖拽 PDF 到此处，或点击选择</p>
+                <p class="file-name hidden" id="fileName"></p>
+            </div>
+            <input type="file" id="pdfInput" accept=".pdf" class="hidden">
+
+            <!-- API Settings -->
+            <div id="settingsPanel">
+                <div class="settings-full">
+                    <div class="form-group">
+                        <label class="form-label">API Base URL</label>
+                        <input type="text" id="apiBase" class="form-input" placeholder="https://api.openai.com/v1">
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="form-group">
+                        <label class="form-label">API Key</label>
+                        <input type="password" id="apiKey" class="form-input" placeholder="sk-...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">模型</label>
+                        <input type="text" id="modelName" class="form-input" placeholder="gpt-4o">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary btn-generate" id="generateBtn" disabled>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                解析并生成
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Loading State ── -->
+<div class="resume-loading" id="loadingState">
+    <div class="big-spinner"></div>
+    <h2>正在解析简历…</h2>
+    <p>AI 正在提取职业轨迹与关键信息，通常需要 10–30 秒</p>
+</div>
+
+<!-- ── Result State ── -->
+<div class="resume-result" id="resultState">
+
+    <!-- Actions bar -->
+    <div class="result-actions">
+        <button class="btn-secondary" id="reUploadBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 1 0 .49-3.36"/>
+            </svg>
+            重新上传
+        </button>
+        <button class="btn-primary" id="printBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            打印 / 保存 PDF
+        </button>
+    </div>
+
+    <!-- Profile -->
+    <div class="resume-profile">
+        <div class="resume-avatar" id="avatarInitials"></div>
+        <h1 class="resume-name" id="profileName"></h1>
+        <span class="resume-title-tag" id="profileTitle"></span>
+        <p class="resume-summary" id="profileSummary"></p>
+    </div>
+
+    <!-- Core Skills -->
+    <section class="core-skills-section">
+        <p class="section-heading">核心专业能力</p>
+        <div class="skill-cloud" id="coreSkills"></div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Timeline -->
+    <section class="timeline-section">
+        <p class="section-heading">职业时间线</p>
+        <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- Education -->
+    <div class="divider"></div>
+    <section id="educationSection">
+        <p class="section-heading">教育背景</p>
+        <div class="edu-grid" id="eduGrid"></div>
+    </section>
+
+</div>
+
+<!-- Settings Modal -->
+<div class="modal hidden" id="settingsModal">
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>API 设置</h3>
+            <button class="btn-icon" id="closeSettings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">API Base URL</label>
+                <input type="text" id="m_apiBase" class="form-input" placeholder="https://api.openai.com/v1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">API Key</label>
+                <input type="password" id="m_apiKey" class="form-input" placeholder="sk-...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">模型</label>
+                <input type="text" id="m_model" class="form-input" placeholder="gpt-4o">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" id="cancelSettings">取消</button>
+            <button class="btn-primary" id="saveSettings">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+const STORAGE_KEY = 'resumeLabConfig';
+
+// ── Config ──
+function loadConfig() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveConfig(c) { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); }
+
+function applyConfigToForm() {
+    const c = loadConfig();
+    document.getElementById('apiBase').value  = c.apiBase  || '';
+    document.getElementById('apiKey').value   = c.apiKey   || '';
+    document.getElementById('modelName').value = c.model   || '';
+}
+
+applyConfigToForm();
+
+// ── Toast ──
+function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = `toast ${type}`;
+    setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+// ── State helpers ──
+function showState(id) {
+    document.getElementById('uploadState').style.display  = id === 'upload'  ? '' : 'none';
+    document.getElementById('loadingState').classList.toggle('active', id === 'loading');
+    document.getElementById('resultState').classList.toggle('active',  id === 'result');
+}
+
+showState('upload');
+
+// ── PDF Upload ──
+let selectedFile = null;
+
+const dropZone = document.getElementById('dropZone');
+const pdfInput = document.getElementById('pdfInput');
+const generateBtn = document.getElementById('generateBtn');
+
+dropZone.addEventListener('click', () => pdfInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.name.toLowerCase().endsWith('.pdf')) setFile(f);
+    else showToast('请上传 PDF 格式文件', 'error');
+});
+pdfInput.addEventListener('change', () => {
+    if (pdfInput.files[0]) setFile(pdfInput.files[0]);
+});
+
+function setFile(f) {
+    selectedFile = f;
+    dropZone.classList.add('has-file');
+    document.getElementById('dropLabel').classList.add('hidden');
+    const fn = document.getElementById('fileName');
+    fn.textContent = f.name;
+    fn.classList.remove('hidden');
+    generateBtn.disabled = false;
+}
+
+// ── Generate ──
+generateBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    const apiBase = document.getElementById('apiBase').value.trim();
+    const apiKey  = document.getElementById('apiKey').value.trim();
+    const model   = document.getElementById('modelName').value.trim() || 'gpt-4o';
+
+    if (!apiBase || !apiKey) { showToast('请填写 API Base URL 和 API Key', 'error'); return; }
+
+    // Save config
+    saveConfig({ apiBase, apiKey, model });
+
+    showState('loading');
+
+    const formData = new FormData();
+    formData.append('pdf', selectedFile);
+    formData.append('api_base_url', apiBase);
+    formData.append('api_key', apiKey);
+    formData.append('model', model);
+
+    try {
+        const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.detail || '请求失败');
+        renderResult(json.data);
+        showState('result');
+    } catch (e) {
+        showToast(e.message, 'error');
+        showState('upload');
+    }
+});
+
+// ── Re-upload ──
+document.getElementById('reUploadBtn').addEventListener('click', () => {
+    selectedFile = null;
+    dropZone.classList.remove('has-file');
+    document.getElementById('dropLabel').classList.remove('hidden');
+    document.getElementById('fileName').classList.add('hidden');
+    generateBtn.disabled = true;
+    pdfInput.value = '';
+    applyConfigToForm();
+    showState('upload');
+});
+
+// ── Print ──
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// ── Settings Modal ──
+document.getElementById('settingsToggle').addEventListener('click', () => {
+    const c = loadConfig();
+    document.getElementById('m_apiBase').value = c.apiBase || '';
+    document.getElementById('m_apiKey').value  = c.apiKey  || '';
+    document.getElementById('m_model').value   = c.model   || '';
+    document.getElementById('settingsModal').classList.remove('hidden');
+});
+
+['closeSettings', 'cancelSettings', 'settingsBackdrop'].forEach(id =>
+    document.getElementById(id).addEventListener('click', () =>
+        document.getElementById('settingsModal').classList.add('hidden')
+    )
+);
+
+document.getElementById('saveSettings').addEventListener('click', () => {
+    saveConfig({
+        apiBase: document.getElementById('m_apiBase').value.trim(),
+        apiKey:  document.getElementById('m_apiKey').value.trim(),
+        model:   document.getElementById('m_model').value.trim(),
+    });
+    applyConfigToForm();
+    document.getElementById('settingsModal').classList.add('hidden');
+    showToast('设置已保存', 'success');
+});
+
+// ── Render Result ──
+function initials(name) {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function renderResult(data) {
+    // Profile
+    document.getElementById('avatarInitials').textContent = initials(data.name);
+    document.getElementById('profileName').textContent    = data.name || '';
+    document.getElementById('profileTitle').textContent   = data.current_title || '';
+    document.getElementById('profileSummary').textContent = data.summary || '';
+
+    // Core skills — first few are tier-1 (larger), rest tier-2
+    const skillsEl = document.getElementById('coreSkills');
+    skillsEl.innerHTML = '';
+    (data.core_skills || []).forEach((s, i) => {
+        const span = document.createElement('span');
+        span.className = `skill-tag ${i < 3 ? 'tier-1' : i < 7 ? '' : 'tier-2'}`;
+        span.textContent = s;
+        skillsEl.appendChild(span);
+    });
+
+    // Timeline
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = '';
+    (data.timeline || []).forEach(item => {
+        const isMilestone = item.is_milestone;
+        const div = document.createElement('div');
+        div.className = `timeline-item${isMilestone ? ' milestone' : ''}`;
+
+        const dotHtml = `<div class="timeline-dot"></div>`;
+
+        const milestoneHtml = isMilestone && item.milestone_label ? `
+            <div class="milestone-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                ${esc(item.milestone_label)}
+            </div>` : '';
+
+        const achievementsHtml = (item.achievements || []).length
+            ? `<ul class="card-achievements">${(item.achievements).map(a => `<li>${esc(a)}</li>`).join('')}</ul>`
+            : '';
+
+        const skillsHtml = (item.skills || []).length
+            ? `<div class="card-skills">${item.skills.map(s => `<span class="card-skill-tag">${esc(s)}</span>`).join('')}</div>`
+            : '';
+
+        div.innerHTML = `
+            ${dotHtml}
+            <div class="timeline-card">
+                ${milestoneHtml}
+                <div class="card-top">
+                    <div>
+                        <div class="card-role">${esc(item.role || '')}</div>
+                        <div class="card-company">${esc(item.company || '')}${item.location ? ' · ' + esc(item.location) : ''}</div>
+                    </div>
+                    <span class="card-period">${esc(item.period || '')}</span>
+                </div>
+                ${item.description ? `<p class="card-desc">${esc(item.description)}</p>` : ''}
+                ${achievementsHtml}
+                ${skillsHtml}
+            </div>`;
+
+        tl.appendChild(div);
+    });
+
+    // Education
+    const eduGrid = document.getElementById('eduGrid');
+    eduGrid.innerHTML = '';
+    const edu = data.education || [];
+    if (edu.length) {
+        edu.forEach(e => {
+            const card = document.createElement('div');
+            card.className = 'edu-card';
+            card.innerHTML = `
+                <div class="edu-degree">${esc(e.degree || '')}</div>
+                <div class="edu-school">${esc(e.school || '')}</div>
+                ${e.field ? `<div class="edu-year">${esc(e.field)}</div>` : ''}
+                ${e.year ? `<div class="edu-year">${esc(e.year)}</div>` : ''}`;
+            eduGrid.appendChild(card);
+        });
+        document.getElementById('educationSection').style.display = '';
+    } else {
+        document.getElementById('educationSection').style.display = 'none';
+    }
+}
+
+function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
