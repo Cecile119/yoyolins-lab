@@ -4,14 +4,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YoyoLin's Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
     <style>
-        /* Comet cursor canvas */
+        /* ── Canvas overlay ── */
         #cometCanvas {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 9999;
+        }
+
+        /* ── Dark base ── */
+        body.home-body {
+            background: #0e0e10;
+            color: rgba(255,255,255,0.88);
+            cursor: none; /* hide system cursor on home */
+        }
+
+        /* ── Nav ── */
+        body.home-body .lab-nav {
+            background: rgba(14, 14, 16, 0.72);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            backdrop-filter: saturate(180%) blur(24px);
+            -webkit-backdrop-filter: saturate(180%) blur(24px);
+        }
+
+        body.home-body .lab-nav-brand {
+            color: rgba(255,255,255,0.88);
+            letter-spacing: 0.2px;
+        }
+
+        /* ── Hero ── */
+        body.home-body .lab-hero {
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ambient glow behind title */
+        body.home-body .lab-hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -55%);
+            width: 700px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(180,150,255,0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        body.home-body .lab-hero-eyebrow {
+            color: rgba(255,255,255,0.32);
+            letter-spacing: 2px;
+        }
+
+        body.home-body .lab-hero-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: 96px;
+            letter-spacing: 6px;
+            color: #ffffff;
+            text-shadow: 0 0 80px rgba(200,180,255,0.15);
+        }
+
+        body.home-body .lab-hero-sub {
+            color: rgba(255,255,255,0.48);
+            font-size: 16px;
+            letter-spacing: 0.2px;
+        }
+
+        /* ── Section label ── */
+        body.home-body .lab-section-label {
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 2px;
+        }
+
+        /* ── Glass cards ── */
+        body.home-body .lab-tool-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35),
+                        inset 0 1px 0 rgba(255,255,255,0.06);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            transition: background 0.3s ease,
+                        border-color 0.3s ease,
+                        transform 0.3s cubic-bezier(.25,.46,.45,.94),
+                        box-shadow 0.3s ease;
+        }
+
+        body.home-body .lab-tool-card:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.14);
+            box-shadow: 0 20px 56px rgba(0,0,0,0.55),
+                        inset 0 1px 0 rgba(255,255,255,0.10);
+            transform: translateY(-6px);
+        }
+
+        body.home-body .lab-tool-tag {
+            color: rgba(255,255,255,0.30);
+        }
+
+        body.home-body .lab-tool-name {
+            color: rgba(255,255,255,0.90);
+            letter-spacing: -0.3px;
+        }
+
+        body.home-body .lab-tool-desc {
+            color: rgba(255,255,255,0.48);
+            font-size: 13.5px;
+        }
+
+        body.home-body .lab-tool-cta {
+            color: rgba(255,255,255,0.75);
+            font-size: 14px;
+        }
+
+        body.home-body .lab-tool-card:hover .lab-tool-cta {
+            color: rgba(255,255,255,0.95);
+        }
+
+        /* ── Footer ── */
+        body.home-body .lab-footer {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.20);
+        }
+
+        @media (max-width: 960px) {
+            body.home-body .lab-hero-title { font-size: 68px; letter-spacing: 4px; }
+        }
+        @media (max-width: 700px) {
+            body.home-body .lab-hero-title { font-size: 44px; letter-spacing: 2px; }
         }
     </style>
 </head>
@@ -109,9 +236,9 @@
     </footer>
 
 <script>
-// ── Comet Cursor Effect ──
+// ── Comet Cursor — Gold Shooting Star ──
 const canvas = document.getElementById('cometCanvas');
-const ctx = canvas.getContext('2d');
+const ctx    = canvas.getContext('2d');
 
 let W = canvas.width  = window.innerWidth;
 let H = canvas.height = window.innerHeight;
@@ -121,9 +248,11 @@ window.addEventListener('resize', () => {
     H = canvas.height = window.innerHeight;
 });
 
-const TRAIL_LENGTH = 28;
+const TRAIL_LEN = 36;
 const trail = [];
-let mouse = { x: -200, y: -200 };
+let mouse = { x: -300, y: -300 };
+let head  = { x: -300, y: -300 };
+let vel   = { x: 0, y: 0 };
 
 window.addEventListener('mousemove', e => {
     mouse.x = e.clientX;
@@ -132,61 +261,90 @@ window.addEventListener('mousemove', e => {
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 
-let head = { x: -200, y: -200 };
-
 function draw() {
     ctx.clearRect(0, 0, W, H);
 
-    // Smoothly follow mouse
-    head.x = lerp(head.x, mouse.x, 0.18);
-    head.y = lerp(head.y, mouse.y, 0.18);
+    // Smooth head follows mouse with slight lag
+    const prevX = head.x, prevY = head.y;
+    head.x = lerp(head.x, mouse.x, 0.14);
+    head.y = lerp(head.y, mouse.y, 0.14);
+    vel.x  = head.x - prevX;
+    vel.y  = head.y - prevY;
 
-    // Push to trail
     trail.push({ x: head.x, y: head.y });
-    if (trail.length > TRAIL_LENGTH) trail.shift();
-
+    if (trail.length > TRAIL_LEN) trail.shift();
     if (trail.length < 2) { requestAnimationFrame(draw); return; }
 
-    // Draw glowing comet tail
+    // ── Tail segments ──
     for (let i = 1; i < trail.length; i++) {
-        const t = i / trail.length;          // 0 = tail end, 1 = head
-        const alpha = t * t * 0.85;
-        const radius = t * 3.5;
-        const hue = 220 + (1 - t) * 60;     // blue → purple tail
+        const t = i / trail.length;        // 0 = oldest, 1 = newest
+        const alpha  = Math.pow(t, 1.6) * 0.9;
+        const width  = t * 4;
+
+        // Colour: deep amber at tail → warm gold → white-gold at head
+        // hsl: 20 (orange) → 38 (gold) → 52 (bright gold)
+        const hue  = 20 + t * 32;
+        const sat  = 85 + t * 10;
+        const lite = 55 + t * 30;
 
         ctx.beginPath();
         ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
-        ctx.lineTo(trail[i].x, trail[i].y);
-        ctx.strokeStyle = `hsla(${hue}, 80%, 70%, ${alpha})`;
-        ctx.lineWidth   = radius;
+        ctx.lineTo(trail[i].x,     trail[i].y);
+        ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${lite}%, ${alpha})`;
+        ctx.lineWidth   = width;
         ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
         ctx.stroke();
     }
 
-    // Glowing head dot
-    const gx = trail[trail.length - 1].x;
-    const gy = trail[trail.length - 1].y;
+    // ── Outer glow at head ──
+    const hx = trail[trail.length - 1].x;
+    const hy = trail[trail.length - 1].y;
 
-    const grd = ctx.createRadialGradient(gx, gy, 0, gx, gy, 10);
-    grd.addColorStop(0,   'rgba(180, 200, 255, 0.9)');
-    grd.addColorStop(0.4, 'rgba(120, 160, 255, 0.5)');
-    grd.addColorStop(1,   'rgba(100, 140, 255, 0)');
-
+    const outerGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 18);
+    outerGlow.addColorStop(0,   'rgba(255, 220, 120, 0.55)');
+    outerGlow.addColorStop(0.4, 'rgba(255, 180,  60, 0.22)');
+    outerGlow.addColorStop(1,   'rgba(255, 140,  20, 0)');
     ctx.beginPath();
-    ctx.arc(gx, gy, 10, 0, Math.PI * 2);
-    ctx.fillStyle = grd;
+    ctx.arc(hx, hy, 18, 0, Math.PI * 2);
+    ctx.fillStyle = outerGlow;
     ctx.fill();
 
-    // Bright core
+    // ── Bright core ──
+    const coreGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 5);
+    coreGlow.addColorStop(0,   'rgba(255, 252, 240, 1)');
+    coreGlow.addColorStop(0.5, 'rgba(255, 230, 140, 0.8)');
+    coreGlow.addColorStop(1,   'rgba(255, 190,  80, 0)');
     ctx.beginPath();
-    ctx.arc(gx, gy, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(220, 235, 255, 0.95)';
+    ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = coreGlow;
     ctx.fill();
+
+    // ── Sparkle dots scattered along trail ──
+    if (Math.random() < 0.35) {
+        const si  = Math.floor(Math.random() * (trail.length - 4)) + 2;
+        const sp  = trail[si];
+        const sr  = Math.random() * 1.8 + 0.5;
+        const sa  = Math.random() * 0.6 + 0.2;
+        ctx.beginPath();
+        ctx.arc(
+            sp.x + (Math.random() - 0.5) * 8,
+            sp.y + (Math.random() - 0.5) * 8,
+            sr, 0, Math.PI * 2
+        );
+        ctx.fillStyle = `rgba(255, 230, 160, ${sa})`;
+        ctx.fill();
+    }
 
     requestAnimationFrame(draw);
 }
 
 draw();
+
+// Restore cursor when leaving window
+document.addEventListener('mouseleave', () => {
+    mouse.x = -300; mouse.y = -300;
+});
 </script>
 
 </body>
